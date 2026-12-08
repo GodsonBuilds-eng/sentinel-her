@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sentinel HER - Check Message</title>
+<style>body{font-family:Arial;padding:20px;background:#fff5f7;max-width:600px;margin:auto}h1{color:#d6336c}textarea{width:100%;height:120px;padding:12px;border-radius:10px;border:2px solid #ff8fa3;font-size:16px}button{background:#d6336c;color:white;border:none;padding:14px 20px;border-radius:10px;font-size:17px;width:100%;margin-top:10px} #result{margin-top:20px;padding:15px;border-radius:10px;background:white;font-size:17px} .red{color:red;font-weight:bold} .green{color:green;font-weight:bold} .yellow{color:#b8860b;font-weight:bold}</style></head>
+<body><h1>🛡️ Sentinel HER</h1><p>Paste his message. We tell you if he's a scammer.</p>
+<textarea id="msg" placeholder="Paste message here... e.g. My love, I want to marry you, send money for visa"></textarea>
+<button onclick="check()">Check Message</button>
+<div id="result">Result will show here...</div>
+<script>
+function check(){
+let m=document.getElementById('msg').value.toLowerCase();
+let score=0; let reasons=[];
+if(m.includes('visa')&&m.includes('money')){score+=30;reasons.push('❌ Asked for money for visa - classic scam');}
+if(m.includes('send money')||m.includes('send me money')){score+=25;reasons.push('❌ Asked you to send money');}
+if(m.includes('marry')&&m.includes('love')){score+=20;reasons.push('❌ Promised marriage very fast - love-bombing');}
+if(m.includes('private photo')||m.includes('nude')||m.includes('send your picture')){score+=25;reasons.push('❌ Asked for private photos - can lead to blackmail');}
+if(m.includes("don't tell")||m.includes('keep it secret')){score+=20;reasons.push('❌ Told you to keep it secret from family');}
+if(score>100)score=100;
+let v,cls,act;
+if(score>=70){v='RED - HIGH SCAM RISK';cls='red';act='DO NOT send money or photos. Block him. Tell a trusted adult.';}
+else if(score>=40){v='YELLOW - CAUTION';cls='yellow';act='Do not send money. Ask a trusted adult to check.';}
+else{v='GREEN - Looks Safe';cls='green';act='Still be careful. Never send money to someone you have not met.';}
+document.getElementById('result').innerHTML='<div class="'+cls+'">'+v+' - '+score+'/100</div><p>'+reasons.join('<br>')+'</p><b>What to do:</b> '+act;
+}
+</script></body></html>
