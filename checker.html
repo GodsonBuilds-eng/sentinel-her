@@ -1,24 +1,96 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sentinel HER - Check Message</title>
-<style>body{font-family:Arial;padding:20px;background:#fff5f7;max-width:600px;margin:auto}h1{color:#d6336c}textarea{width:100%;height:120px;padding:12px;border-radius:10px;border:2px solid #ff8fa3;font-size:16px}button{background:#d6336c;color:white;border:none;padding:14px 20px;border-radius:10px;font-size:17px;width:100%;margin-top:10px} #result{margin-top:20px;padding:15px;border-radius:10px;background:white;font-size:17px} .red{color:red;font-weight:bold} .green{color:green;font-weight:bold} .yellow{color:#b8860b;font-weight:bold}</style></head>
-<body><h1>🛡️ Sentinel HER</h1><p>Paste his message. We tell you if he's a scammer.</p>
-<textarea id="msg" placeholder="Paste message here... e.g. My love, I want to marry you, send money for visa"></textarea>
-<button onclick="check()">Check Message</button>
-<div id="result">Result will show here...</div>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sentinel HER - Scam Checker</title>
+<style>
+body{background:#1a0a12;color:white;font-family:Arial,sans-serif;padding:20px;max-width:600px;margin:0 auto}
+h1{color:#ff4d8d;text-align:center}
+p{color:#ffb3cd;text-align:center}
+textarea{width:100%;height:140px;background:#2a2a2a;color:white;font-size:18px;padding:14px;border-radius:14px;border:2px solid #ff4d8d;box-sizing:border-box}
+button{width:100%;background:#c2185b;color:white;font-size:20px;font-weight:bold;padding:15px;border:none;border-radius:14px;margin-top:12px;cursor:pointer}
+button:active{background:#ff4d8d}
+#result{margin-top:16px;padding:18px;border-radius:14px;background:#2a2a2a;font-size:18px;line-height:1.5;display:none}
+.green{color:#00e676}.yellow{color:#ffea00}.red{color:#ff1744}
+.small{font-size:14px;color:#aaa;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<h1>🛡️ Sentinel HER</h1>
+<p>Paste his message. We protect you before you send money or photos.</p>
+<textarea id="msg" placeholder="Example: Send me 1million, I love you..."></textarea>
+<button onclick="check()">🔍 Check Message</button>
+<div id="result"></div>
+<div class="small">Built from scratch by GodsonBuilds-eng for InnovateHer • Your messages stay on your phone, we do not save them.</div>
+
 <script>
 function check(){
-let m=document.getElementById('msg').value.toLowerCase();
-let score=0; let reasons=[];
-if(m.includes('visa')&&m.includes('money')){score+=30;reasons.push('❌ Asked for money for visa - classic scam');}
-if(m.includes('send money')||m.includes('send me money')){score+=25;reasons.push('❌ Asked you to send money');}
-if(m.includes('marry')&&m.includes('love')){score+=20;reasons.push('❌ Promised marriage very fast - love-bombing');}
-if(m.includes('private photo')||m.includes('nude')||m.includes('send your picture')){score+=25;reasons.push('❌ Asked for private photos - can lead to blackmail');}
-if(m.includes("don't tell")||m.includes('keep it secret')){score+=20;reasons.push('❌ Told you to keep it secret from family');}
-if(score>100)score=100;
-let v,cls,act;
-if(score>=70){v='RED - HIGH SCAM RISK';cls='red';act='DO NOT send money or photos. Block him. Tell a trusted adult.';}
-else if(score>=40){v='YELLOW - CAUTION';cls='yellow';act='Do not send money. Ask a trusted adult to check.';}
-else{v='GREEN - Looks Safe';cls='green';act='Still be careful. Never send money to someone you have not met.';}
-document.getElementById('result').innerHTML='<div class="'+cls+'">'+v+' - '+score+'/100</div><p>'+reasons.join('<br>')+'</p><b>What to do:</b> '+act;
+  let raw = document.getElementById('msg').value;
+  if(!raw.trim()){ alert("Please paste a message first"); return; }
+  let m = raw.toLowerCase()
+    .replace(/\byoi\b/g,'you').replace(/\bwilp\b/g,'will')
+    .replace(/\bluv\b/g,'love').replace(/\bnud\b/g,'nude')
+    .replace(/,/g,'');
+  let score = 0; let reasons = []; let dangerType = 'money';
+
+  // --- SEXTORTION / NUDE - HIGHEST ---
+  if(m.includes('nude') || m.includes('naked') || m.includes('nude picture') || m.includes('private photo') || (m.includes('send me your') && (m.includes('picture')||m.includes('pic')||m.includes('photo')||m.includes('video')))){
+    score += 85; dangerType = 'sextortion';
+    reasons.push("❌ Asked for NUDE / PRIVATE photos - can lead to BLACKMAIL");
+  }
+  // --- SELL PROPERTY ---
+  if(m.includes('sell your') || m.includes('sell your house') || m.includes('sell your car') || m.includes('sell your land')){
+    score += 75; reasons.push("❌ Telling you to SELL your house / property - DANGER");
+  }
+  // --- MONEY DEMANDS - ALL FORMS ---
+  if(m.includes('send money') || m.includes('send the') || m.includes('send me') && (m.includes('money')||m.includes('million')||/\d/.test(m))){
+    score += 70; reasons.push("❌ Asked you to SEND money");
+  }
+  if(m.includes('give me') && (m.includes('million')||m.includes('money')||m.includes('naira')||/\d/.test(m))){
+    score += 70; reasons.push("❌ Asked you to GIVE him money");
+  }
+  if(m.includes('give you') && (m.includes('million')||/\d/.test(m))){
+    score += 30; reasons.push("⚠️ Offering you money - trap to make you trust him");
+  }
+  // --- CONDITIONAL / CONTROL ---
+  if(m.includes("if you don't send") || m.includes('if you dont send') || (m.includes("if you don't") && m.includes('money'))){
+    score += 60; reasons.push("❌ Condition: 'If you don't send money' - Money + Control");
+  }
+  if(m.includes("can't pick") || m.includes('cant pick') || m.includes("won't pick") || m.includes("i can't pick your call") || m.includes("don't call me") || m.includes('dont call me')){
+    score += 40; reasons.push("❌ Withholding call / love until you pay - Emotional Control");
+  }
+  // --- EMOTIONAL BLACKMAIL ---
+  if(m.includes('if you really love me') || m.includes('if you love me') || m.includes('prove your love') || m.includes('prove you love')){
+    score += 35; reasons.push("⚠️ Emotional blackmail: 'If you really love me...'");
+  }
+  if(m.includes('yours forever') || (m.includes('forever') && m.includes('love'))){
+    score += 20; reasons.push("⚠️ Fake forever love promise");
+  }
+  // --- OTHER SCAMS ---
+  if(m.includes('visa')){ score += 25; reasons.push("⚠️ Mentions VISA"); }
+  if(m.includes('marry') && m.includes('love')){ score += 25; reasons.push("⚠️ Love + Marry too fast"); }
+  if(m.includes('send first') || m.includes('send it first')){ score += 25; reasons.push("⚠️ Pressure: 'Send first'"); }
+  if(m.includes('urgent') || m.includes('secret') || m.includes("don't tell") || m.includes('dont tell')){ score += 20; reasons.push("⚠️ Urgent / Secret - scammer trick"); }
+  if(m.includes('crypto') || m.includes('gift card') || m.includes('military') || m.includes('stranded') || m.includes('customs')){ score += 25; reasons.push("⚠️ Crypto / Military / Stranded - common scam"); }
+
+  if(score > 100) score = 100;
+
+  let color='green', label='GREEN - Looks Safe', advice='No danger words found. Still be careful. Never send money or nude photos to someone you have not met in real life.';
+  if(score >= 21 && score <= 60){ color='yellow'; label='YELLOW - Be Careful'; advice='Slow down. Do not send money or photos. Show this message to a trusted person before you reply.'; }
+  if(score > 60){
+    color='red'; label='RED - DANGER - Do Not Send Anything';
+    if(dangerType === 'sextortion'){
+      advice = 'DO NOT send nude pictures. He will use them to BLACKMAIL you. Block him now. Tell a trusted adult. It is his crime, not your shame.';
+    } else {
+      advice = 'DO NOT send money. DO NOT sell your house. He is using love to control you. Block him. Tell a trusted adult.';
+    }
+  }
+
+  let el = document.getElementById('result');
+  el.style.display = 'block';
+  el.innerHTML = `<b class="${color}">${label} - ${score}/100</b><br><br>${reasons.length ? reasons.join('<br>') : 'No scam words found.'}<br><br><b>What to do:</b> ${advice}`;
 }
-</script></body></html>
+</script>
+</body>
+</html>
